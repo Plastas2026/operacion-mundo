@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operación Mundo</title>
+<style>
+body {
+  background: #101e30;
+  color: #f7f4eb;
+  font: 17px system-ui, sans-serif;
+  margin: 0;
+}
+main { max-width: 640px; margin: 5vh auto; padding: 20px; }
+.card {
+  background: #1b3048;
+  border: 1px solid #526c83;
+  border-radius: 20px;
+  padding: 28px;
+}
+h1 { color: #f2c46a; }
+p { line-height: 1.6; }
+button {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  padding: 14px;
+  border: 0;
+  border-radius: 9px;
+  background: #eac16f;
+  color: #142239;
+  font-weight: bold;
+  cursor: pointer;
+  text-align: left;
+}
+button:focus-visible { outline: 3px solid white; }
+.tag {
+  letter-spacing: 2px;
+  color: #f2c46a;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+.muted { color: #c7d5e1; }
+.bar { height: 7px; background: #40556a; border-radius: 8px; }
+.fill {
+  height: 100%;
+  background: #f2c46a;
+  width: 0%;
+  border-radius: 8px;
+}
+#msg { color: #b6e8bc; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <div class="tag">Expediente clasificado · Navidad</div>
+    <h1>🌍 Operación Mundo</h1>
+    <div class="bar"><div id="fill" class="fill"></div></div>
+    <div id="content">
+      <p>Agente, tenemos una misión para ti. Tres desafíos de geopolítica separan tu presente de un regalo secreto.</p>
+      <p>¿Aceptas entrar en el tablero internacional?</p>
+      <button id="start">Iniciar misión →</button>
+    </div>
+  </div>
+  <p class="muted">Nivel adulto · Sin cronómetro · Tres pruebas</p>
+</main>
+<script>
+const el = document.getElementById('content');
+const fill = document.getElementById('fill');
+let n = 0;
+
+const data = [
+  [
+    '01 / Ruta estratégica',
+    'Un carguero quiere viajar del Mediterráneo al océano Índico sin rodear África. ¿Qué canal debe atravesar?',
+    ['Panamá', 'Suez', 'Kiel'],
+    1, 'EL'
+  ],
+  [
+    '02 / Crisis diplomática',
+    'Dos países rompen relaciones diplomáticas. ¿Qué implica necesariamente?',
+    ['Que están en guerra', 'Que suspenden sus relaciones diplomáticas oficiales', 'Que se prohíbe todo comercio'],
+    1, 'ORDEN'
+  ],
+  [
+    '03 / Poder global',
+    'En el Consejo de Seguridad de la ONU, ¿quién puede vetar una resolución sustantiva?',
+    ['Cualquier país miembro', 'Los cinco miembros permanentes', 'Todos los países del G20'],
+    1, 'MUNDIAL'
+  ]
+];
+
+function render() {
+  fill.style.width = (n / 3 * 100) + '%';
+
+  if (n === 3) {
+    el.innerHTML = `
+      <div class="tag">Misión completada ✓</div>
+      <h2>🎁 ¡Caso resuelto!</h2>
+      <p>Las claves forman <b>EL ORDEN MUNDIAL</b>.</p>
+      <p>Tu regalo: <b>3 meses de exploración geopolítica</b> con sus artículos, mapas y análisis.</p>
+      <p>💸 Recibirás un <b>Bizum de 18 €</b> para contratar tres mensualidades en <b>elordenmundial.com</b>.</p>
+      <p class="muted">La suscripción mensual se renueva automáticamente. Si solo quieres disfrutar los tres meses regalados, cancela antes del cuarto cobro.</p>
+      <p>Con cariño, <b>Alicia</b> ❤️</p>
+      <button id="reset">Repetir misión</button>
+    `;
+    document.getElementById('reset').onclick = () => {
+      n = 0;
+      render();
+    };
+    return;
+  }
+
+  const q = data[n];
+  el.innerHTML = `
+    <div class="tag">Prueba ${n + 1} de 3</div>
+    <h2>${q[0]}</h2>
+    <p>${q[1]}</p>
+    <div id="answers"></div>
+    <p id="msg" aria-live="polite"></p>
+  `;
+
+  q[2].forEach((answer, i) => {
+    const b = document.createElement('button');
+    b.textContent = String.fromCharCode(65 + i) + '. ' + answer;
+
+    b.onclick = () => {
+      if (i !== q[3]) {
+        document.getElementById('msg').textContent =
+          'No exactamente. Piensa como un analista y prueba otra vez.';
+        return;
+      }
+
+      document.querySelectorAll('#answers button')
+        .forEach(x => x.disabled = true);
+
+      document.getElementById('msg').innerHTML =
+        '✓ Clave desbloqueada: <b>' + q[4] + '</b>';
+
+      const next = document.createElement('button');
+      next.textContent = 'Continuar →';
+      next.onclick = () => {
+        n++;
+        render();
+      };
+      el.appendChild(next);
+    };
+
+    document.getElementById('answers').appendChild(b);
+  });
+}
+
+document.getElementById('start').onclick = render;
+</script>
+</body>
+</html>
